@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Network, ArrowRight, ShieldCheck, Zap, GitBranch, Shield } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useApp } from '../context/AppContext';
 
 // ── Canvas sci-fi network animation ─────────────────────────────────────────
 interface Particle {
@@ -132,6 +133,10 @@ function initCanvas(canvas: HTMLCanvasElement) {
 export default function Landing() {
   const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { users, trustData } = useApp();
+
+  const nodeCount = users.length.toLocaleString();
+  const edgeCount = Object.values(trustData).reduce((acc, edges) => acc + Object.keys(edges).length, 0).toLocaleString();
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -275,8 +280,8 @@ export default function Landing() {
         {/* Stats Row */}
         <div className="mt-14 grid grid-cols-3 gap-8">
           {[
-            { label: 'Graph Nodes', value: '1,248', icon: Network },
-            { label: 'Trust Edges', value: '8,432', icon: GitBranch },
+            { label: 'Graph Nodes', value: nodeCount, icon: Network },
+            { label: 'Trust Edges', value: edgeCount, icon: GitBranch },
             { label: 'Algorithms', value: '4', icon: Shield },
           ].map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex flex-col items-center gap-1">
