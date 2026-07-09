@@ -16,7 +16,7 @@ const navItems = [
 
 export default function Sidebar() {
   const { users } = useApp();
-  const admin = users.find(u => u.id === 'admin') || { name: 'Nirmith Shetty', priority: 1, color: '#3B82F6' };
+  const admin = users.find(u => u.id === 'admin') || { id: 'admin', name: 'Nirmith Shetty', priority: 1, color: '#3B82F6' };
 
   return (
     <div className="w-64 h-full glass-panel border-y-0 border-l-0 rounded-none flex flex-col">

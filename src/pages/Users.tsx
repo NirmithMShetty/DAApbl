@@ -1,6 +1,6 @@
 import { UserPlus, Search, Filter, Edit2, Trash2, History, X, Upload, Camera } from 'lucide-react';
 import { useState, useRef } from 'react';
-import { useApp, ADMIN_USER_ID, PRIORITY_COLORS } from '../context/AppContext';
+import { useApp, ADMIN_USER_ID } from '../context/AppContext';
 const priorityColors: Record<number, string> = {
   1: 'bg-slate-500 text-slate-100',
   2: 'bg-emerald-500 text-emerald-100',

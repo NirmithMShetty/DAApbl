@@ -1,4 +1,4 @@
-import { BarChart3, Trophy, TrendingUp, Users as UsersIcon, MessageSquare, ShieldCheck, Info, ArrowUp } from 'lucide-react';
+import { BarChart3, Trophy, TrendingUp, Users as UsersIcon, MessageSquare, ShieldCheck, Info } from 'lucide-react';
 import { useApp, PRIORITY_COLORS, PRIORITY_THRESHOLDS, ADMIN_USER_ID, ADMIN_COLOR } from '../context/AppContext';
 
 const priorityLabels: Record<number, string> = {
@@ -173,7 +173,9 @@ export default function Analytics() {
           <div>
             <h3 className="text-sm font-semibold text-slate-300 mb-3">Relationship Score Formula</h3>
             <div className="bg-slate-800/50 rounded-lg p-4 font-mono text-sm text-slate-300 space-y-1">
-              <p>Score = min(100, InteractionsWithAdmin × 10)</p>
+              <p>Gain per message = Base(dir) / (1 + Score/20)</p>
+              <p className="text-xs text-slate-500">Base: Admin→User 8 · User→Admin 2 · Peer 4</p>
+              <p className="text-xs text-slate-500">Decay ×0.95/day · Flag penalty −15</p>
             </div>
             <div className="mt-3 space-y-1.5">
               {PRIORITY_THRESHOLDS.slice().reverse().map(t => (

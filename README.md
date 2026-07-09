@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# TrustNet — Centralized Authority Network Routing
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+DAA (Design & Analysis of Algorithms) PBL project — RVCE.
 
-Currently, two official plugins are available:
+TrustNet simulates a **centralized, hierarchy-enforced communication network**. One node is the
+**Root Admin**; every other user earns a **Relationship Score (0–100)** with the Admin through
+messaging. That score drives the user's **priority tier (P1–P5)**, their **position in the network
+graph** (trusted nodes orbit closer to the Admin), and their **routing cost**:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+NodeCost = 100 − RelationshipScore + 1
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The Route Analysis module compares **Dijkstra's algorithm** (trust-weighted paths) against **BFS**
+(fewest hops) on the live trust graph.
+
+## Trust Model (v2)
+
+```
+score = decay(oldScore) + qualityWeight(direction) × saturation(currentScore) − penalties
+```
+
+- **Diminishing returns:** `gain per message = Base / (1 + score/20)` — spam gets you nowhere
+- **Direction weighting:** Admin→User = 8 base pts, User→Admin = 2, Peer↔Peer = 4 (you can't force the admin to reply, so high trust means real engagement)
+- **Decay:** all scores ×0.95 per simulated day (60 s of runtime) — trust fades if you go quiet
+- **Penalties:** flagging a message as spam/malicious costs the sender 15 points
+
+## Run it
+
+```bash
+npm install
+npm run dev      # → http://localhost:5173
+```
+
+`npm run build` type-checks and produces a production bundle.
+
+## Tech
+
+React 19 · TypeScript · Vite · Tailwind CSS v4 · react-force-graph-2d · react-router v7.
+Client-side only; state persists in localStorage.
+
+## Authors
+
+- Nirmith M Shetty
+- Nishanth Prabhu

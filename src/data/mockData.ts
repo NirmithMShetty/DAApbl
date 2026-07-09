@@ -45,22 +45,6 @@ export const MESSAGES = [
   { id: 'm10', sender: 'u6',   receiver: 'admin', content: 'Report feedback attached.', type: 'NORMAL', time: '19:33:00' },
 ];
 
-export const ROUTES: Record<string, Record<string, { path: string[]; cost: number; bfsCost: number; time: number }>> = {
-  u3: {
-    u1: { path: ['u3','u2','u1'],    cost: 1.8, bfsCost: 2, time: 4  },
-    u6: { path: ['u3','u2','u1','u6'], cost: 2.1, bfsCost: 3, time: 6 },
-    u8: { path: ['u3','u5','u4','u8'], cost: 2.6, bfsCost: 3, time: 7 },
-  },
-  u2: {
-    u4: { path: ['u2','u5','u4'],    cost: 1.5, bfsCost: 2, time: 3  },
-    u8: { path: ['u2','u5','u4','u8'], cost: 2.2, bfsCost: 3, time: 5 },
-  },
-  u7: {
-    u1: { path: ['u7','u2','u1'],    cost: 1.9, bfsCost: 2, time: 4  },
-    u6: { path: ['u7','u2','u1','u6'], cost: 2.4, bfsCost: 3, time: 6 },
-  },
-};
-
 export const priorityColors: Record<number, string> = {
   1: '#64748B', 2: '#10B981', 3: '#EAB308', 4: '#F97316', 5: '#EF4444',
 };

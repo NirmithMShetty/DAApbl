@@ -137,12 +137,12 @@ export default function RouteAnalysis() {
     setCalculating(true);
     setResult(null);
 
-    const startTime = performance.now();
-
     setTimeout(() => {
+      // Measure only the algorithms — the surrounding spinner delay is UX, not computation
+      const startTime = performance.now();
       const dijkstraResult = dijkstra(users, trustData, getRelationshipScore, source, dest);
       const bfsResult = bfs(users, trustData, source, dest);
-      const elapsed = +(performance.now() - startTime).toFixed(1);
+      const elapsed = +(performance.now() - startTime).toFixed(2);
 
       const activeResult = algo === 'dijkstra' ? dijkstraResult : bfsResult;
 

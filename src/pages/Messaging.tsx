@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Send, MessageSquare, ArrowUpRight, Zap, Trophy, ShieldCheck } from 'lucide-react';
+import { Send, MessageSquare, ArrowUpRight, Zap, Trophy, ShieldCheck, Flag } from 'lucide-react';
 import { useApp, ADMIN_USER_ID, PRIORITY_COLORS } from '../context/AppContext';
 
 export default function Messaging() {
-  const { users, messages, sendMessage, getRelationshipScore } = useApp();
+  const { users, messages, sendMessage, flagMessage, getRelationshipScore } = useApp();
   const [sender, setSender] = useState('');
   const [receiver, setReceiver] = useState('');
   const [content, setContent] = useState('');
@@ -167,6 +167,7 @@ export default function Messaging() {
                   <th className="py-3 px-2">Sender → Receiver</th>
                   <th className="py-3 px-2 w-1/2">Content</th>
                   <th className="py-3 px-2 text-right">Type</th>
+                  <th className="py-3 px-2 text-right">Flag</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,6 +197,17 @@ export default function Messaging() {
                           msg.type === 'URGENT' ? 'text-orange-400 bg-orange-400/10' :
                           'text-slate-400 bg-slate-400/10'
                         }`}>{msg.type}</span>
+                      </td>
+                      <td className="py-3 px-2 text-right">
+                        <button onClick={() => flagMessage(msg.id)} disabled={msg.flagged}
+                          title={msg.flagged ? 'Flagged — sender penalized' : 'Flag as spam/malicious (−15 trust to sender)'}
+                          className={`p-1.5 rounded-md transition-colors ${
+                            msg.flagged
+                              ? 'text-red-400 bg-red-400/10 cursor-not-allowed'
+                              : 'text-slate-500 hover:text-red-400 hover:bg-red-400/10'
+                          }`}>
+                          <Flag className="w-3.5 h-3.5" fill={msg.flagged ? 'currentColor' : 'none'} />
+                        </button>
                       </td>
                     </tr>
                   );
