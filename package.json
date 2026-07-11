@@ -13,15 +13,11 @@
     "@tailwindcss/vite": "^4.3.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.21.0",
-    "md-to-docx-cli": "^0.2.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-force-graph-2d": "^1.29.1",
-    "react-force-graph-3d": "^1.29.1",
     "react-router-dom": "^7.18.0",
-    "recharts": "^3.9.0",
-    "tailwind-merge": "^3.6.0",
-    "three": "^0.184.0"
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

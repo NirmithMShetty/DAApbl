@@ -17,6 +17,7 @@ export interface Message {
   content: string;
   type: 'NORMAL' | 'URGENT' | 'ALERT';
   time: string;
+  flagged?: boolean;
 }
 
 export interface TrustEdge {
@@ -51,8 +52,17 @@ export function scoreToPriority(score: number): number {
   return 1;
 }
 
-function calcTrustScore(comms: number): number {
-  return Math.min(100, Math.round(comms * 1.8 + 10));
+// ── Trust Model v2 ───────────────────────────────────────────────────────────
+// score = decay(oldScore) + qualityWeight(direction) × saturation(currentScore) − penalties
+// Design rationale: MASTER.md §9 (decay = EMA aging, saturation = anti-spam,
+// direction weight = admin engagement is worth more than messaging the admin).
+export const DECAY_FACTOR = 0.95;        // per simulated "day"
+export const DECAY_INTERVAL_MS = 60_000; // 1 simulated day = 60s of app runtime
+export const FLAG_PENALTY = 15;
+
+export function gainPerMessage(sender: string, receiver: string, currentScore: number): number {
+  const base = sender === ADMIN_USER_ID ? 8 : receiver === ADMIN_USER_ID ? 2 : 4;
+  return base / (1 + currentScore / 20);
 }
 
 // ── Seed data conversion ─────────────────────────────────────────────────────
@@ -98,6 +108,7 @@ interface AppState {
   editUser: (id: string, updates: Partial<User>) => void;
   deleteUser: (id: string) => void;
   sendMessage: (sender: string, receiver: string, content: string, type: 'NORMAL' | 'URGENT' | 'ALERT') => void;
+  flagMessage: (msgId: string) => void;
   getRelationshipScore: (userId: string) => number;
 }
 
@@ -136,8 +147,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (userId === ADMIN_USER_ID) return 100;
     const toUser = trustData[ADMIN_USER_ID]?.[userId]?.score || 0;
     const fromUser = trustData[userId]?.[ADMIN_USER_ID]?.score || 0;
-    return Math.max(toUser, fromUser);
+    return Math.round(Math.max(toUser, fromUser));
   }, [trustData]);
+
+  // Trust decay: every simulated "day" all trust edges lose 5% (exponential aging).
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTrustData(prev => {
+        const next: TrustMap = {};
+        for (const [src, edges] of Object.entries(prev)) {
+          next[src] = {};
+          for (const [tgt, e] of Object.entries(edges)) {
+            next[src][tgt] = { ...e, score: +(e.score * DECAY_FACTOR).toFixed(1) };
+          }
+        }
+        return next;
+      });
+    }, DECAY_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, []);
 
   // Dynamically enrich users with their current priority
   const enrichedUsers = useMemo(() => {
@@ -160,7 +188,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       
       const edge = { ...nextA[b] };
       edge.comms += 1;
-      edge.score = calcTrustScore(edge.comms);
+      // Diminishing returns: the 1st message is worth ~base points, the 50th almost nothing.
+      edge.score = Math.min(100, +(edge.score + gainPerMessage(a, b, edge.score)).toFixed(1));
       edge.history = [...edge.history, edge.score].slice(-10);
       
       nextA[b] = edge;
@@ -209,11 +238,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     updateTrust(sender, receiver);
   }, [updateTrust]);
 
+  // Flagging a message as spam/malicious costs the sender trust with the receiver.
+  const flagMessage = useCallback((msgId: string) => {
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg || msg.flagged) return;
+    setMessages(prev => prev.map(m => (m.id === msgId ? { ...m, flagged: true } : m)));
+    setTrustData(prev => {
+      const edge = prev[msg.sender]?.[msg.receiver];
+      if (!edge) return prev;
+      const penalized = Math.max(0, +(edge.score - FLAG_PENALTY).toFixed(1));
+      return {
+        ...prev,
+        [msg.sender]: {
+          ...prev[msg.sender],
+          [msg.receiver]: { ...edge, score: penalized, history: [...edge.history, penalized].slice(-10) },
+        },
+      };
+    });
+  }, [messages]);
+
   return (
     <AppContext.Provider value={{
       users: enrichedUsers, messages, trustData,
       addUser, editUser, deleteUser,
-      sendMessage, getRelationshipScore,
+      sendMessage, flagMessage, getRelationshipScore,
     }}>
       {children}
     </AppContext.Provider>

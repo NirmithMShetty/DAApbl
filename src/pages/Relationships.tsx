@@ -1,5 +1,5 @@
-import { ShieldCheck, TrendingUp, Info, Star } from 'lucide-react';
-import { useApp, ADMIN_USER_ID, PRIORITY_COLORS, PRIORITY_THRESHOLDS } from '../context/AppContext';
+import { Info, Star } from 'lucide-react';
+import { useApp, ADMIN_USER_ID, PRIORITY_COLORS, PRIORITY_THRESHOLDS, gainPerMessage } from '../context/AppContext';
 
 export default function Relationships() {
   const { users, getRelationshipScore } = useApp();
@@ -19,8 +19,15 @@ export default function Relationships() {
       }
 
       const isMaxPriority = !nextThreshold;
-      const pointsToNext = nextThreshold ? nextThreshold.min - score : 0;
-      const messagesToNext = Math.ceil(pointsToNext / 10);
+      // Simulate user→admin messages under the diminishing-returns gain curve
+      let messagesToNext = 0;
+      if (nextThreshold) {
+        let s = score;
+        while (s < nextThreshold.min && messagesToNext < 999) {
+          s += gainPerMessage(u.id, ADMIN_USER_ID, s);
+          messagesToNext++;
+        }
+      }
       const progress = nextThreshold 
         ? (score / nextThreshold.min) * 100 
         : 100;
@@ -68,7 +75,7 @@ export default function Relationships() {
 
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-400">Progress to {isMaxPriority ? 'Max' : `P${nextThreshold.priority}`}</span>
+                <span className="text-slate-400">Progress to {isMaxPriority ? 'Max' : `P${nextThreshold?.priority}`}</span>
                 <span className="text-slate-300 font-mono">{Math.floor(progress)}%</span>
               </div>
               <div className="w-full bg-slate-800 rounded-full h-2">
@@ -101,7 +108,9 @@ export default function Relationships() {
           <Info className="w-5 h-5 text-blue-400" /> Relationship Scoring Formula
         </h2>
         <div className="bg-slate-800/50 rounded-lg p-4 font-mono text-sm text-slate-300">
-          <p>RelationshipScore(User) = min(100, InteractionsWithAdmin × 10)</p>
+          <p>Gain per message = Base(direction) / (1 + Score/20)</p>
+          <p className="text-xs text-slate-500 mt-1">Base: Admin→User = 8 · User→Admin = 2 · Peer↔Peer = 4</p>
+          <p className="text-xs text-slate-500">Decay: Score × 0.95 per day · Flagged message: −15 to sender</p>
           <div className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-2">
             {PRIORITY_THRESHOLDS.map(t => (
               <div key={t.priority} className="p-2 rounded bg-slate-800 text-center">
